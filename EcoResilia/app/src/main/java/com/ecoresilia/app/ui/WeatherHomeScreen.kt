@@ -1,4 +1,5 @@
 package com.ecoresilia.app.ui
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -91,6 +92,11 @@ fun WeatherHomeScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        AmparaPageBanner(
+            title = "Clima y prevención",
+            subtitle = "Información meteorológica para prepararte"
+        )
+
         Text(
             text = "Clima actual",
             style = MaterialTheme.typography.headlineMedium,
@@ -126,10 +132,17 @@ fun WeatherHomeScreen(
             color = MaterialTheme.colorScheme.primary
         )
 
+        AmparaWeatherHero(
+            ciudad = ciudad.nombre,
+            codigo = clima?.codigoMeteorologico,
+            temperatura = clima?.temperaturaC,
+            cargando = cargando
+        )
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = Color.White.copy(alpha = 0.82f)
             )
         ) {
             Column(

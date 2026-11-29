@@ -1,4 +1,6 @@
 package com.ecoresilia.app.ui
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -75,6 +77,13 @@ fun EmergencyAlertsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                AmparaPageBanner(
+                    title = "Avisos y comunidad",
+                    subtitle = "Información, prevención y reportes"
+                )
+
+                Spacer(Modifier.height(12.dp))
+
                 Text(
                     text = "Avisos de emergencia",
                     style = MaterialTheme.typography.headlineMedium,
@@ -92,6 +101,9 @@ fun EmergencyAlertsScreen(
 
             item {
                 ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(
+        containerColor = Color.White.copy(alpha = 0.84f)
+    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -269,6 +281,13 @@ fun EmergencyAlertsScreen(
             if (filtered.isEmpty()) {
                 item {
                     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -299,6 +318,13 @@ fun EmergencyAlertsScreen(
                     key = { it.id }
                 ) { aviso ->
                     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -509,6 +535,13 @@ private fun FirebasePushControl() {
         }
 
     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

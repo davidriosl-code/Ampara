@@ -1,4 +1,6 @@
 package com.ecoresilia.app.ui
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -50,6 +52,13 @@ fun FamilyPreparednessSection() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -217,6 +226,13 @@ fun FamilyPreparednessSection() {
         }
 
         OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
