@@ -157,6 +157,10 @@ fun EmergencyAlertsScreen(
             }
 
             item {
+                CitizenReportsSection()
+            }
+
+            item {
                 Text(
                     text = "Buscar avisos",
                     style = MaterialTheme.typography.titleMedium,
