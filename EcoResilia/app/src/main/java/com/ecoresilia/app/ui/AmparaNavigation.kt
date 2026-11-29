@@ -62,6 +62,10 @@ fun AmparaNavigation() {
             AmparaMapScreen(
                 modifier = Modifier.padding(padding)
             )
+        } else if (seleccion == 2) {
+            EmergencyBagScreen(
+                modifier = Modifier.padding(padding)
+            )
         } else {
             Column(
                 modifier = Modifier
