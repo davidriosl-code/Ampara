@@ -17,19 +17,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-
-private val Turquesa = Color(0xFF103C48)
-private val Dorado = Color(0xFFE7C58A)
 
 @Composable
 fun AmparaStartScreen(onComenzar: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Turquesa
+        color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             TextButton(
@@ -38,7 +34,7 @@ fun AmparaStartScreen(onComenzar: () -> Unit) {
                     .align(Alignment.TopEnd)
                     .padding(top = 24.dp, end = 16.dp)
             ) {
-                Text("Omitir", color = Color.White)
+                Text("Omitir", color = MaterialTheme.colorScheme.onBackground)
             }
 
             Column(
@@ -53,20 +49,20 @@ fun AmparaStartScreen(onComenzar: () -> Unit) {
                     text = "AMPARA",
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Dorado
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = "Anticípate al riesgo",
                     style = MaterialTheme.typography.headlineSmall,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "Prepárate con tu familia e infórmate sobre los riesgos de tu entorno.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(38.dp))
@@ -74,8 +70,8 @@ fun AmparaStartScreen(onComenzar: () -> Unit) {
                     onClick = onComenzar,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Dorado,
-                        contentColor = Turquesa
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text("Comenzar")
@@ -87,7 +83,7 @@ fun AmparaStartScreen(onComenzar: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 30.dp),
-                color = Dorado,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
