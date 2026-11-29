@@ -97,6 +97,10 @@ fun AmparaNavigation() {
                     }
                 }
             )
+        } else if (seleccion == 3) {
+            EmergencyAlertsScreen(
+                modifier = Modifier.padding(padding)
+            )
         } else {
             Column(
                 modifier = Modifier
