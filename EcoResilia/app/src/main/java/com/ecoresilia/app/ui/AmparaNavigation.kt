@@ -58,6 +58,10 @@ fun AmparaNavigation() {
             WeatherHomeScreen(
                 modifier = Modifier.padding(padding)
             )
+        } else if (seleccion == 1) {
+            AmparaMapScreen(
+                modifier = Modifier.padding(padding)
+            )
         } else {
             Column(
                 modifier = Modifier
