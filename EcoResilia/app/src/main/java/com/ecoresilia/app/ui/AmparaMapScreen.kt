@@ -319,6 +319,18 @@ fun AmparaMapScreen(
     Column(
         modifier = modifier.fillMaxSize()
     ) {
+        Box(
+            modifier = Modifier.padding(
+                horizontal = 12.dp,
+                vertical = 8.dp
+            )
+        ) {
+            AmparaPageBanner(
+                title = "Explora tu territorio",
+                subtitle = "Ubicación, mapas y capas de riesgo"
+            )
+        }
+
         Text(
             text = "Mapa de AMPARA",
             style = MaterialTheme.typography.titleLarge,

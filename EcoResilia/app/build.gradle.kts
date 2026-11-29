@@ -11,6 +11,22 @@ googleServices {
     missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
+// Solo URL publica HTTPS; las claves de IA viven en el servidor.
+val amparaAssistantUrl =
+    (project.findProperty("amparaAssistantProxyUrl") as? String)
+        ?.trim()
+        ?.trimEnd('/')
+        ?: ""
+
+require(
+    amparaAssistantUrl.isEmpty() ||
+    amparaAssistantUrl.matches(
+        Regex("""^https://[A-Za-z0-9.-]+(?::[0-9]{2,5})?(?:/[A-Za-z0-9/_-]*)?$""")
+    )
+) {
+    "La URL del asistente debe usar HTTPS y no incluir credenciales."
+}
+
 android {
     namespace = "com.ecoresilia.app"
     compileSdk = 35
@@ -19,8 +35,13 @@ android {
         applicationId = "com.ecoresilia.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 28
+        versionName = "0.9.1-ampara-integracion"
+        buildConfigField(
+            "String",
+            "ASSISTANT_PROXY_URL",
+            "\"$amparaAssistantUrl\""
+        )
     }
 
     compileOptions {
@@ -34,6 +55,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -45,14 +67,17 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.ui:ui-tooling-preview")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")

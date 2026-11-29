@@ -1,4 +1,6 @@
 package com.ecoresilia.app.ui
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +26,7 @@ import com.ecoresilia.app.data.EmergencyNoticeCatalog
 import com.ecoresilia.app.data.EmergencyNoticeCategory
 import com.ecoresilia.app.data.EmergencyNoticeFilter
 import com.ecoresilia.app.data.EmergencyNoticeSamples
+import com.ecoresilia.app.data.CitizenReportStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,7 +34,8 @@ import java.util.Locale
 @Composable
 fun EmergencyAlertsScreen(
     modifier: Modifier = Modifier,
-    notices: List<EmergencyNotice> = emptyList()
+    notices: List<EmergencyNotice> = emptyList(),
+    reportStore: CitizenReportStore
 ) {
     var search by rememberSaveable {
         mutableStateOf("")
@@ -75,6 +79,13 @@ fun EmergencyAlertsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
+                AmparaPageBanner(
+                    title = "Avisos y comunidad",
+                    subtitle = "Información, prevención y reportes"
+                )
+
+                Spacer(Modifier.height(12.dp))
+
                 Text(
                     text = "Avisos de emergencia",
                     style = MaterialTheme.typography.headlineMedium,
@@ -92,6 +103,9 @@ fun EmergencyAlertsScreen(
 
             item {
                 ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(
+        containerColor = Color.White.copy(alpha = 0.84f)
+    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -157,7 +171,7 @@ fun EmergencyAlertsScreen(
             }
 
             item {
-                CitizenReportsSection()
+                CitizenReportsSection(store = reportStore)
             }
 
             item {
@@ -269,6 +283,13 @@ fun EmergencyAlertsScreen(
             if (filtered.isEmpty()) {
                 item {
                     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -299,6 +320,13 @@ fun EmergencyAlertsScreen(
                     key = { it.id }
                 ) { aviso ->
                     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
@@ -509,6 +537,13 @@ private fun FirebasePushControl() {
         }
 
     OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

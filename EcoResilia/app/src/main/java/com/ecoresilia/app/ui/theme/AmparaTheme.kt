@@ -1,42 +1,77 @@
 package com.ecoresilia.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
-/**
- * Colores base de AMPARA. Se reutilizan en las pantallas de la aplicación.
- * Los efectos Liquid Glass se incorporarán progresivamente.
- */
 object AmparaColors {
-    val TurquesaProfundo = Color(0xFF103C48)
-    val Turquesa = Color(0xFF085A69)
-    val DoradoChampan = Color(0xFFE7C58A)
-    val Ambar = Color(0xFFD58B4C)
-    val BlancoPerla = Color(0xFFFBFDFD)
-    val TextoSuave = Color(0xFFE4EDEB)
-    val Superficie = Color(0xFF174956)
+    val TurquesaProfundo = Color(0xFF163F47)
+    val Turquesa = Color(0xFF068F91)
+    val DoradoChampan = Color(0xFFF3C18C)
+    val Ambar = Color(0xFFF39826)
+    val BlancoPerla = Color(0xFFF8FCFF)
+    val TextoSuave = Color(0xFF668291)
+    val Superficie = Color(0xFFFFFFFF)
 }
 
-private val AmparaColorScheme = darkColorScheme(
-    primary = AmparaColors.DoradoChampan,
-    onPrimary = AmparaColors.TurquesaProfundo,
-    secondary = AmparaColors.Ambar,
-    onSecondary = AmparaColors.TurquesaProfundo,
-    background = AmparaColors.TurquesaProfundo,
-    onBackground = AmparaColors.BlancoPerla,
-    surface = AmparaColors.Superficie,
-    onSurface = AmparaColors.BlancoPerla,
-    surfaceVariant = AmparaColors.Turquesa,
+private val Colores = lightColorScheme(
+    primary = AmparaColors.Turquesa,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFD7F3F0),
+    onPrimaryContainer = Color(0xFF16464D),
+    secondary = Color(0xFF2A90A9),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDAEFF9),
+    onSecondaryContainer = Color(0xFF244A61),
+    tertiary = AmparaColors.Ambar,
+    onTertiary = Color.White,
+    background = Color(0xFFF0F8F7),
+    onBackground = AmparaColors.TurquesaProfundo,
+    surface = Color.White,
+    onSurface = AmparaColors.TurquesaProfundo,
+    surfaceVariant = Color(0xFFF1FAFC),
     onSurfaceVariant = AmparaColors.TextoSuave,
-    outline = AmparaColors.DoradoChampan
+    outline = Color(0xFFCFDFE5),
+    error = Color(0xFFBB4350),
+    onError = Color.White
+)
+
+private val Tipografia = Typography(
+    headlineMedium = TextStyle(
+        fontSize = 27.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    titleLarge = TextStyle(
+        fontSize = 22.sp,
+        lineHeight = 29.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    titleMedium = TextStyle(
+        fontSize = 17.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold
+    ),
+    bodyLarge = TextStyle(
+        fontSize = 16.sp,
+        lineHeight = 23.sp
+    ),
+    bodyMedium = TextStyle(
+        fontSize = 14.sp,
+        lineHeight = 21.sp
+    )
 )
 
 @Composable
 fun AmparaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = AmparaColorScheme,
+        colorScheme = Colores,
+        typography = Tipografia,
         content = content
     )
 }

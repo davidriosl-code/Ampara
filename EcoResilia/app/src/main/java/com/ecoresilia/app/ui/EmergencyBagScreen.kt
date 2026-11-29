@@ -1,4 +1,6 @@
 package com.ecoresilia.app.ui
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -74,6 +76,13 @@ fun EmergencyBagScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
+            AmparaPageBanner(
+                title = "Mochila familiar",
+                subtitle = "Organiza lo esencial para una emergencia"
+            )
+
+            Spacer(Modifier.height(12.dp))
+
             Text(
                 text = "Mochila de emergencia",
                 style = MaterialTheme.typography.headlineMedium,
@@ -93,7 +102,7 @@ fun EmergencyBagScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = Color.White.copy(alpha = 0.82f)
                 )
             ) {
                 Column(
@@ -152,6 +161,13 @@ fun EmergencyBagScreen(
         if (bagItems.isEmpty()) {
             item {
                 OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -167,6 +183,13 @@ fun EmergencyBagScreen(
             key = { "own_${it.id}" }
         ) { articulo ->
             OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -275,6 +298,13 @@ fun EmergencyBagScreen(
             key = { "catalog_${it.id}" }
         ) { sugerencia ->
             OutlinedCard(
+    colors = CardDefaults.outlinedCardColors(
+        containerColor = Color.White.copy(alpha = 0.76f)
+    ),
+    border = BorderStroke(
+        1.dp,
+        Color.White.copy(alpha = 0.94f)
+    ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
