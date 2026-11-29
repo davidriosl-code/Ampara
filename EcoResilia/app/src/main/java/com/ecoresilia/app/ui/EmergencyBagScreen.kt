@@ -1,13 +1,17 @@
 package com.ecoresilia.app.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ecoresilia.app.data.EmergencyBagCatalog
 import com.ecoresilia.app.data.EmergencyBagCategories
 import com.ecoresilia.app.data.EmergencyBagSummary
 import com.ecoresilia.app.data.EmergencyItem
@@ -19,112 +23,162 @@ fun EmergencyBagScreen(
 ) {
     val resumen = EmergencyBagSummary.from(items)
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    var categoriaSeleccionada by rememberSaveable {
+        mutableStateOf("Todas")
+    }
+
+    val recomendaciones = EmergencyBagCatalog.byCategory(
+        categoriaSeleccionada
+    )
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Mochila de emergencia",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Text(
-            text = "Organiza los articulos esenciales para tu hogar.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+        item {
+            Text(
+                text = "Mochila de emergencia",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
             )
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = "Preparacion familiar",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-
-                Text(
-                    text = "${resumen.prepared} de ${resumen.total} articulos preparados",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                Text(
-                    text = "${resumen.percentage}%",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                LinearProgressIndicator(
-                    progress = { resumen.progress },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Text(
-                    text = "El progreso es orientativo y no certifica que la mochila este completa.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
 
-        Text(
-            text = "Categorias",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        item {
+            Text(
+                text = "Prepara los elementos importantes para tu hogar.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-        EmergencyBagCategories.names.forEach { categoria ->
-            val cantidad = items.count {
-                it.category == categoria
-            }
-
-            OutlinedCard(
-                modifier = Modifier.fillMaxWidth()
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = categoria,
-                        style = MaterialTheme.typography.titleMedium
+                        text = "Mi mochila",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "$cantidad articulos",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "${resumen.prepared} de ${resumen.total} articulos registrados y preparados"
+                    )
+
+                    Text(
+                        text = "${resumen.percentage}%",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    LinearProgressIndicator(
+                        progress = { resumen.progress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text(
+                        text = "El catalogo de sugerencias no se cuenta como articulos preparados.",
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
         }
 
-        if (items.isEmpty()) {
+        item {
             Text(
-                text = "Todavia no hay articulos agregados. El catalogo se incorporara en la siguiente etapa.",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "Catalogo de articulos esenciales",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "${EmergencyBagCatalog.essentials.size} sugerencias para revisar",
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Text(
-            text = "Prepara tu mochila con anticipacion y revisa periodicamente sus contenidos.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                (listOf("Todas") + EmergencyBagCategories.names).forEach { categoria ->
+                    FilterChip(
+                        selected = categoriaSeleccionada == categoria,
+                        onClick = {
+                            categoriaSeleccionada = categoria
+                        },
+                        label = {
+                            Text(categoria)
+                        }
+                    )
+                }
+            }
+        }
+
+        items(
+            items = recomendaciones,
+            key = { it.id }
+        ) { articulo ->
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(
+                        text = articulo.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Text(
+                        text = articulo.category,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Text(
+                        text = "Referencia: ${articulo.quantity} ${articulo.unit}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Text(
+                        text = articulo.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "Las cantidades son orientativas. Adaptalas a tu familia y consulta las recomendaciones oficiales.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        item {
+            Text(
+                text = "En el siguiente avance podras agregar, modificar y eliminar articulos de tu propia mochila.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
