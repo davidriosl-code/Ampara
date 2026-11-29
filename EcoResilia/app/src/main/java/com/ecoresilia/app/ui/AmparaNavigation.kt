@@ -189,6 +189,10 @@ fun AmparaNavigation() {
                     onBag = { seleccion = 2 }
                 )
 
+                4 -> AmparaAssistantRoute(
+                    modifier = Modifier.padding(padding)
+                )
+
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
