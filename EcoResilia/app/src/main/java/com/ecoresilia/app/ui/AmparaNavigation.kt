@@ -10,6 +10,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.ecoresilia.app.data.EmergencyBagDatabase
+import com.ecoresilia.app.data.FirebaseNoticeInbox
 import com.ecoresilia.app.data.toBagEntity
 import com.ecoresilia.app.data.toEmergencyItem
 import kotlinx.coroutines.launch
@@ -33,6 +34,11 @@ fun AmparaNavigation() {
         .collectAsState(initial = emptyList())
     val bagItems = storedItems.map { it.toEmergencyItem() }
     val scope = rememberCoroutineScope()
+
+    val firebaseInbox = remember(context) {
+        FirebaseNoticeInbox.observe(context.applicationContext)
+    }
+    val receivedNotices by firebaseInbox.collectAsState()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -96,6 +102,11 @@ fun AmparaNavigation() {
                         dao.delete(item.toBagEntity())
                     }
                 }
+            )
+        } else if (seleccion == 3) {
+            EmergencyAlertsScreen(
+                modifier = Modifier.padding(padding),
+                notices = receivedNotices
             )
         } else {
             Column(
