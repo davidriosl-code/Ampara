@@ -24,7 +24,54 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.ecoresilia.app.data.GeoPeruLayerRepository
+import com.ecoresilia.app.data.GeoPeruWmsLayer
+import com.ecoresilia.app.data.GeoPeruWmsUrl
+import org.osmdroid.tileprovider.MapTileProviderBasic
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
+import org.osmdroid.util.MapTileIndex
+import org.osmdroid.views.overlay.TilesOverlay
 
+private class AmparaGeoPeruTiles(
+    private val capa: GeoPeruWmsLayer
+) : OnlineTileSourceBase(
+    "GEOPERU_${capa.displayName.replace(" ", "_")}_${capa.layerName}",
+    4,
+    19,
+    256,
+    ".png",
+    arrayOf(capa.endpoint)
+) {
+    override fun getTileURLString(pMapTileIndex: Long): String {
+        return GeoPeruWmsUrl.getMapUrl(
+            capa.endpoint,
+            capa.layerName,
+            MapTileIndex.getZoom(pMapTileIndex),
+            MapTileIndex.getX(pMapTileIndex),
+            MapTileIndex.getY(pMapTileIndex)
+        )
+    }
+}
+
+private fun transparenciaCapa(alpha: Float): ColorMatrixColorFilter {
+    val valor = alpha.coerceIn(0f, 1f)
+
+    return ColorMatrixColorFilter(
+        ColorMatrix(
+            floatArrayOf(
+                1f, 0f, 0f, 0f, 0f,
+                0f, 1f, 0f, 0f, 0f,
+                0f, 0f, 1f, 0f, 0f,
+                0f, 0f, 0f, valor, 0f
+            )
+        )
+    )
+}
 @Composable
 fun AmparaMapScreen(
     modifier: Modifier = Modifier
@@ -48,6 +95,17 @@ fun AmparaMapScreen(
         mutableStateOf(false)
     }
 
+    var capaSeleccionada by remember {
+        mutableStateOf("Ninguna")
+    }
+
+    var capaActiva by remember {
+        mutableStateOf<GeoPeruWmsLayer?>(null)
+    }
+
+    var mensajeCapa by remember {
+        mutableStateOf("Selecciona una capa territorial.")
+    }
     val mapa = remember(context) {
         Configuration.getInstance().userAgentValue =
             "AMPARA/0.1 (${context.packageName})"
@@ -100,6 +158,70 @@ fun AmparaMapScreen(
         }
     }
 
+    LaunchedEffect(
+        capaSeleccionada,
+        centro.latitude,
+        centro.longitude
+    ) {
+        capaActiva = null
+
+        if (capaSeleccionada == "Ninguna") {
+            mensajeCapa = "Mapa base sin capas de riesgo."
+        } else {
+            mensajeCapa = "Comprobando datos de GEOPERÚ..."
+
+            val resultado = GeoPeruLayerRepository.inspect(
+                capaSeleccionada,
+                centro.latitude,
+                centro.longitude
+            )
+
+            capaActiva = resultado.layer.takeIf {
+                resultado.ready
+            }
+
+            mensajeCapa = resultado.message
+        }
+    }
+
+    DisposableEffect(mapa, capaActiva) {
+        val capa = capaActiva
+
+        val superposicion = capa?.let { seleccion ->
+            val proveedor = MapTileProviderBasic(context)
+
+            proveedor.setTileSource(
+                AmparaGeoPeruTiles(seleccion)
+            )
+
+            TilesOverlay(proveedor, context).apply {
+                setColorFilter(
+                    transparenciaCapa(0.55f)
+                )
+
+                setLoadingBackgroundColor(
+                    AndroidColor.TRANSPARENT
+                )
+
+                setLoadingLineColor(
+                    AndroidColor.TRANSPARENT
+                )
+            }
+        }
+
+        if (superposicion != null) {
+            mapa.overlays.add(0, superposicion)
+            mapa.invalidate()
+        }
+
+        onDispose {
+            if (superposicion != null) {
+                mapa.overlays.remove(superposicion)
+                superposicion.onDetach(mapa)
+                mapa.invalidate()
+            }
+        }
+    }
     LaunchedEffect(centro) {
         marcador.position = centro
         marcador.title = ciudad
@@ -275,6 +397,50 @@ fun AmparaMapScreen(
             )
         }
 
+        Text(
+            text = "Capas territoriales de riesgo",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(
+                start = 12.dp,
+                top = 6.dp
+            )
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                "Ninguna",
+                "Inundación",
+                "Movimientos en masa"
+            ).forEach { nombre ->
+                FilterChip(
+                    selected = capaSeleccionada == nombre,
+                    onClick = {
+                        capaSeleccionada = nombre
+                    },
+                    label = { Text(nombre) }
+                )
+            }
+        }
+
+        Text(
+            text = mensajeCapa,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
+
+        Text(
+            text = "Susceptibilidad territorial, no alerta en tiempo real.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.padding(horizontal = 12.dp)
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
