@@ -1,5 +1,7 @@
 package com.ecoresilia.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -12,6 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecoresilia.app.data.EmergencyNotice
@@ -145,6 +150,10 @@ fun EmergencyAlertsScreen(
                         }
                     }
                 }
+            }
+
+            item {
+                FirebasePushControl()
             }
 
             item {
@@ -401,7 +410,7 @@ fun EmergencyAlertsScreen(
                         text = if (demoMode) {
                             "Fecha: no aplica (simulacion)"
                         } else {
-                            "Fecha: ${formatNoticeDate(aviso.issuedAtEpochMs)}"
+                            "Recibido: ${formatNoticeDate(aviso.issuedAtEpochMs)}"
                         }
                     )
 
@@ -440,4 +449,134 @@ private fun formatNoticeDate(epochMillis: Long): String {
         "dd/MM/yyyy HH:mm",
         Locale.getDefault()
     ).format(Date(epochMillis))
+}
+
+@Composable
+private fun FirebasePushControl() {
+    val context = LocalContext.current
+
+    val configured = remember(context) {
+        FirebaseApp.getApps(context).isNotEmpty()
+    }
+
+    val preferences = remember(context) {
+        context.getSharedPreferences(
+            "ampara_firebase_push",
+            android.content.Context.MODE_PRIVATE
+        )
+    }
+
+    var enabled by remember {
+        mutableStateOf(
+            preferences.getBoolean("enabled", false)
+        )
+    }
+
+    var message by remember {
+        mutableStateOf("")
+    }
+
+    fun activatePush() {
+        try {
+            FirebaseMessaging.getInstance()
+                .isAutoInitEnabled = true
+
+            preferences.edit()
+                .putBoolean("enabled", true)
+                .apply()
+
+            enabled = true
+
+            message = "Registro FCM solicitado. Para verificar la recepcion real, envia un mensaje de prueba desde tu proyecto Firebase."
+        } catch (error: Exception) {
+            message = "No se pudo activar Firebase: ${error.message ?: "Error desconocido"}"
+        }
+    }
+
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                activatePush()
+            } else {
+                message = "Permiso de notificaciones denegado."
+            }
+        }
+
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Firebase Cloud Messaging",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = when {
+                    !configured ->
+                        "Sin configurar: falta conectar el proyecto Firebase."
+                    enabled ->
+                        "Registro de mensajes activado en este dispositivo."
+                    else ->
+                        "Firebase configurado. Puedes activar la recepcion de mensajes."
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            if (!configured) {
+                Text(
+                    text = "Registra com.ecoresilia.app en Firebase y agrega google-services.json en la carpeta app.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Button(
+                    onClick = {
+                        if (
+                            android.os.Build.VERSION.SDK_INT >= 33 &&
+                            context.checkSelfPermission(
+                                android.Manifest.permission.POST_NOTIFICATIONS
+                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) {
+                            permissionLauncher.launch(
+                                android.Manifest.permission.POST_NOTIFICATIONS
+                            )
+                        } else {
+                            activatePush()
+                        }
+                    },
+                    enabled = !enabled,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (enabled) {
+                            "Recepcion activada"
+                        } else {
+                            "Activar notificaciones"
+                        }
+                    )
+                }
+            }
+
+            if (message.isNotBlank()) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Text(
+                text = "Los mensajes de Firebase no se consideran alertas oficiales verificadas. Debe validarse su origen.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
