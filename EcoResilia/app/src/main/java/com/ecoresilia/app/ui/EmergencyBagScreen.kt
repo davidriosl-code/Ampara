@@ -20,7 +20,10 @@ import com.ecoresilia.app.data.EmergencyItem
 @Composable
 fun EmergencyBagScreen(
     modifier: Modifier = Modifier,
-    bagItems: SnapshotStateList<EmergencyItem>
+    bagItems: List<EmergencyItem>,
+    onAdd: (EmergencyItem) -> Unit,
+    onUpdate: (EmergencyItem) -> Unit,
+    onDelete: (EmergencyItem) -> Unit
 ) {
     var categoriaSeleccionada by rememberSaveable {
         mutableStateOf("Todas")
@@ -188,15 +191,9 @@ fun EmergencyBagScreen(
                         Checkbox(
                             checked = articulo.prepared,
                             onCheckedChange = { marcado ->
-                                val indice = bagItems.indexOfFirst {
-                                    it.id == articulo.id
-                                }
-
-                                if (indice >= 0) {
-                                    bagItems[indice] = articulo.copy(
-                                        prepared = marcado
-                                    )
-                                }
+                                onUpdate(
+                                    articulo.copy(prepared = marcado)
+                                )
                             }
                         )
                     }
@@ -310,7 +307,7 @@ fun EmergencyBagScreen(
 
         item {
             Text(
-                text = "Los cambios se mantienen en esta sesion. El guardado permanente llegara en la siguiente etapa.",
+                text = "Los articulos se guardan automaticamente en este dispositivo y estan disponibles sin conexion.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -392,28 +389,21 @@ fun EmergencyBagScreen(
                             val existente = itemEditando
 
                             if (existente == null) {
-                                val nuevoId = (bagItems.maxOfOrNull { it.id } ?: 0) + 1
-
-                                bagItems.add(
+                                onAdd(
                                     EmergencyItem(
-                                        id = nuevoId,
                                         name = nombreFinal,
                                         category = categoria,
                                         quantity = numero
                                     )
                                 )
                             } else {
-                                val indice = bagItems.indexOfFirst {
-                                    it.id == existente.id
-                                }
-
-                                if (indice >= 0) {
-                                    bagItems[indice] = bagItems[indice].copy(
+                                onUpdate(
+                                    existente.copy(
                                         name = nombreFinal,
                                         category = categoria,
                                         quantity = numero
                                     )
-                                }
+                                )
                             }
 
                             mostrarEditor = false
@@ -447,9 +437,7 @@ fun EmergencyBagScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        bagItems.removeAll {
-                            it.id == pendienteEliminar.id
-                        }
+                        onDelete(pendienteEliminar)
                         itemEliminar = null
                     }
                 ) {
