@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecoresilia.app.data.EmergencyBagCatalog
+import com.ecoresilia.app.data.EmergencyBagRules
 import com.ecoresilia.app.data.EmergencyBagCategories
 import com.ecoresilia.app.data.EmergencyBagSummary
 import com.ecoresilia.app.data.EmergencyItem
@@ -320,9 +321,11 @@ fun EmergencyBagScreen(
 
     if (mostrarEditor) {
         val cantidad = cantidadTexto.toIntOrNull()
-        val valido = nombre.trim().isNotEmpty() &&
-            cantidad != null &&
-            cantidad in 1..999
+        val valido = EmergencyBagRules.canSave(
+            nombre,
+            categoria,
+            cantidad
+        )
 
         AlertDialog(
             onDismissRequest = { mostrarEditor = false },
@@ -389,7 +392,7 @@ fun EmergencyBagScreen(
                         val nombreFinal = nombre.trim()
                         val numero = cantidadTexto.toIntOrNull()
 
-                        if (nombreFinal.isNotEmpty() && numero != null && numero in 1..999) {
+                        if (numero != null && EmergencyBagRules.canSave(nombreFinal, categoria, numero)) {
                             val existente = itemEditando
 
                             if (existente == null) {
