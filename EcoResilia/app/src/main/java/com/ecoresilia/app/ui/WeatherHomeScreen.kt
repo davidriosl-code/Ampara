@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecoresilia.app.data.ClimaActual
+import com.ecoresilia.app.data.AmparaIntegrationSummary
 import com.ecoresilia.app.data.WeatherRepository
 import kotlinx.coroutines.CancellationException
 import java.util.Locale
@@ -40,7 +41,12 @@ private fun describirClima(codigo: Int): String {
 
 @Composable
 fun WeatherHomeScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    summary: AmparaIntegrationSummary,
+    onMap: () -> Unit,
+    onBag: () -> Unit,
+    onAlerts: () -> Unit,
+    onGuide: () -> Unit
 ) {
     val repositorio = remember { WeatherRepository() }
 
@@ -92,6 +98,14 @@ fun WeatherHomeScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        AmparaIntegrationPanel(
+            summary = summary,
+            onMap = onMap,
+            onBag = onBag,
+            onAlerts = onAlerts,
+            onGuide = onGuide
+        )
+
         AmparaPageBanner(
             title = "Clima y prevención",
             subtitle = "Información meteorológica para prepararte"

@@ -21,13 +21,9 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun CitizenReportsSection() {
-    val context = LocalContext.current
-
-    val store = remember(context) {
-        CitizenReportStore(context.applicationContext)
-    }
-
+fun CitizenReportsSection(
+    store: CitizenReportStore
+) {
     val reports by store.reports.collectAsState()
 
     var showForm by remember {

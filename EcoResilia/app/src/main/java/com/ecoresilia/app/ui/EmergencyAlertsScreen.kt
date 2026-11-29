@@ -26,6 +26,7 @@ import com.ecoresilia.app.data.EmergencyNoticeCatalog
 import com.ecoresilia.app.data.EmergencyNoticeCategory
 import com.ecoresilia.app.data.EmergencyNoticeFilter
 import com.ecoresilia.app.data.EmergencyNoticeSamples
+import com.ecoresilia.app.data.CitizenReportStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -33,7 +34,8 @@ import java.util.Locale
 @Composable
 fun EmergencyAlertsScreen(
     modifier: Modifier = Modifier,
-    notices: List<EmergencyNotice> = emptyList()
+    notices: List<EmergencyNotice> = emptyList(),
+    reportStore: CitizenReportStore
 ) {
     var search by rememberSaveable {
         mutableStateOf("")
@@ -169,7 +171,7 @@ fun EmergencyAlertsScreen(
             }
 
             item {
-                CitizenReportsSection()
+                CitizenReportsSection(store = reportStore)
             }
 
             item {

@@ -1,5 +1,6 @@
 package com.ecoresilia.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -18,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ecoresilia.app.R
 import com.ecoresilia.app.data.EmergencyBagDatabase
+import com.ecoresilia.app.data.CitizenReportStore
+import com.ecoresilia.app.data.AmparaIntegrationSummary
 import com.ecoresilia.app.data.FirebaseNoticeInbox
 import com.ecoresilia.app.data.toBagEntity
 import com.ecoresilia.app.data.toEmergencyItem
@@ -56,6 +59,22 @@ fun AmparaNavigation() {
 
     val receivedNotices by firebaseInbox.collectAsState()
 
+    val reportStore = remember(context) {
+        CitizenReportStore(context.applicationContext)
+    }
+
+    val localReports by reportStore.reports.collectAsState()
+
+    val integrationSummary = AmparaIntegrationSummary.from(
+        bagItems = bagItems,
+        notices = receivedNotices,
+        reports = localReports
+    )
+
+    BackHandler(enabled = seleccion == 5) {
+        seleccion = 0
+    }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -91,6 +110,7 @@ fun AmparaNavigation() {
                                         1 -> "Mapa y territorio"
                                         2 -> "Preparacion familiar"
                                         3 -> "Avisos y comunidad"
+                                        5 -> "Guía sin conexión"
                                         else -> "Asistente"
                                     },
                                     color = Color(0xFF557C98),
@@ -125,7 +145,12 @@ fun AmparaNavigation() {
         ) { padding ->
             when (seleccion) {
                 0 -> WeatherHomeScreen(
-                    modifier = Modifier.padding(padding)
+                    modifier = Modifier.padding(padding),
+                    summary = integrationSummary,
+                    onMap = { seleccion = 1 },
+                    onBag = { seleccion = 2 },
+                    onAlerts = { seleccion = 3 },
+                    onGuide = { seleccion = 5 }
                 )
 
                 1 -> AmparaMapScreen(
@@ -154,7 +179,14 @@ fun AmparaNavigation() {
 
                 3 -> EmergencyAlertsScreen(
                     modifier = Modifier.padding(padding),
-                    notices = receivedNotices
+                    notices = receivedNotices,
+                    reportStore = reportStore
+                )
+
+                5 -> AmparaOfflineGuideScreen(
+                    modifier = Modifier.padding(padding),
+                    onBack = { seleccion = 0 },
+                    onBag = { seleccion = 2 }
                 )
 
                 else -> Column(
