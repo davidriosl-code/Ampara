@@ -12,7 +12,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ecoresilia.app.data.ClimaActual
 import com.ecoresilia.app.data.WeatherRepository
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
@@ -43,7 +42,6 @@ fun WeatherHomeScreen(
     modifier: Modifier = Modifier
 ) {
     val repositorio = remember { WeatherRepository() }
-    val alcance = rememberCoroutineScope()
 
     var indiceCiudad by rememberSaveable {
         mutableIntStateOf(0)
@@ -63,9 +61,14 @@ fun WeatherHomeScreen(
         mutableStateOf<String?>(null)
     }
 
-    suspend fun cargarClima() {
-        cargando = true
+    var actualizaciones by remember {
+        mutableIntStateOf(0)
+    }
+
+    LaunchedEffect(indiceCiudad, actualizaciones) {
+        clima = null
         error = null
+        cargando = true
 
         try {
             clima = repositorio.consultarClima(
@@ -79,11 +82,6 @@ fun WeatherHomeScreen(
         } finally {
             cargando = false
         }
-    }
-
-    LaunchedEffect(indiceCiudad) {
-        clima = null
-        cargarClima()
     }
 
     Column(
@@ -204,9 +202,7 @@ fun WeatherHomeScreen(
 
         Button(
             onClick = {
-                alcance.launch {
-                    cargarClima()
-                }
+                actualizaciones++
             },
             enabled = !cargando,
             modifier = Modifier.fillMaxWidth()
