@@ -8,6 +8,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import com.ecoresilia.app.data.EmergencyBagDatabase
+import com.ecoresilia.app.data.toBagEntity
+import com.ecoresilia.app.data.toEmergencyItem
+import kotlinx.coroutines.launch
 
 private val secciones = listOf(
     "Inicio", "Mapa", "Mochila", "Avisos", "Asistente"
@@ -18,6 +23,16 @@ fun AmparaNavigation() {
     var seleccion by rememberSaveable {
         mutableIntStateOf(0)
     }
+
+    val context = LocalContext.current
+    val database = remember(context) {
+        EmergencyBagDatabase.get(context.applicationContext)
+    }
+    val dao = remember(database) { database.dao() }
+    val storedItems by remember(dao) { dao.observeAll() }
+        .collectAsState(initial = emptyList())
+    val bagItems = storedItems.map { it.toEmergencyItem() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -61,6 +76,26 @@ fun AmparaNavigation() {
         } else if (seleccion == 1) {
             AmparaMapScreen(
                 modifier = Modifier.padding(padding)
+            )
+        } else if (seleccion == 2) {
+            EmergencyBagScreen(
+                modifier = Modifier.padding(padding),
+                bagItems = bagItems,
+                onAdd = { item ->
+                    scope.launch {
+                        dao.insert(item.toBagEntity())
+                    }
+                },
+                onUpdate = { item ->
+                    scope.launch {
+                        dao.update(item.toBagEntity())
+                    }
+                },
+                onDelete = { item ->
+                    scope.launch {
+                        dao.delete(item.toBagEntity())
+                    }
+                }
             )
         } else {
             Column(
