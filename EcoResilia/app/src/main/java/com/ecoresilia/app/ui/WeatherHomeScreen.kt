@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -12,8 +13,19 @@ import androidx.compose.ui.unit.dp
 import com.ecoresilia.app.data.ClimaActual
 import com.ecoresilia.app.data.WeatherRepository
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import java.util.Locale
 
+private data class CiudadClima(
+    val nombre: String,
+    val latitud: Double,
+    val longitud: Double
+)
+
+private val ciudades = listOf(
+    CiudadClima("Arequipa", -16.4090, -71.5375),
+    CiudadClima("Lima", -12.0464, -77.0428)
+)
 private fun describirClima(codigo: Int): String {
     return when (codigo) {
         0 -> "Cielo despejado"
@@ -33,6 +45,12 @@ fun WeatherHomeScreen(
     val repositorio = remember { WeatherRepository() }
     val alcance = rememberCoroutineScope()
 
+    var indiceCiudad by rememberSaveable {
+        mutableIntStateOf(0)
+    }
+
+    val ciudad = ciudades[indiceCiudad]
+
     var clima by remember {
         mutableStateOf<ClimaActual?>(null)
     }
@@ -51,9 +69,11 @@ fun WeatherHomeScreen(
 
         try {
             clima = repositorio.consultarClima(
-                latitud = -16.4090,
-                longitud = -71.5375
+                latitud = ciudad.latitud,
+                longitud = ciudad.longitud
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             error = "No se pudo consultar el clima. Revisa la conexión."
         } finally {
@@ -61,7 +81,8 @@ fun WeatherHomeScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(indiceCiudad) {
+        clima = null
         cargarClima()
     }
 
@@ -80,7 +101,29 @@ fun WeatherHomeScreen(
         )
 
         Text(
-            text = "Arequipa, Perú",
+            text = "Selecciona una ciudad",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ciudades.forEachIndexed { indice, item ->
+                FilterChip(
+                    selected = indiceCiudad == indice,
+                    enabled = !cargando,
+                    onClick = {
+                        indiceCiudad = indice
+                    },
+                    label = {
+                        Text(item.nombre)
+                    }
+                )
+            }
+        }
+
+        Text(
+            text = "${ciudad.nombre}, Perú",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
