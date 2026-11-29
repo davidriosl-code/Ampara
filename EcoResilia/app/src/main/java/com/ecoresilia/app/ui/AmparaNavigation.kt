@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ecoresilia.app.data.EmergencyItem
 
 private val secciones = listOf(
     "Inicio", "Mapa", "Mochila", "Avisos", "Asistente"
@@ -18,6 +19,8 @@ fun AmparaNavigation() {
     var seleccion by rememberSaveable {
         mutableIntStateOf(0)
     }
+
+    val bagItems = remember { mutableStateListOf<EmergencyItem>() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -64,7 +67,8 @@ fun AmparaNavigation() {
             )
         } else if (seleccion == 2) {
             EmergencyBagScreen(
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                bagItems = bagItems
             )
         } else {
             Column(
