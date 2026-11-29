@@ -1,14 +1,19 @@
 package com.ecoresilia.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,32 +22,73 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-private val TurquesaAmpara = Color(0xFF103C48)
-private val DoradoAmpara = Color(0xFFE7C58A)
+private val Turquesa = Color(0xFF103C48)
+private val Dorado = Color(0xFFE7C58A)
 
 @Composable
-fun AmparaStartScreen() {
+fun AmparaStartScreen(onComenzar: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = TurquesaAmpara
+        color = Turquesa
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            TextButton(
+                onClick = onComenzar,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 24.dp, end = 16.dp)
+            ) {
+                Text("Omitir", color = Color.White)
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .fillMaxWidth()
+                    .padding(horizontal = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "AMPARA",
+                    style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Dorado
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = "Anticípate al riesgo",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Prepárate con tu familia e infórmate sobre los riesgos de tu entorno.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(38.dp))
+                Button(
+                    onClick = onComenzar,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Dorado,
+                        contentColor = Turquesa
+                    )
+                ) {
+                    Text("Comenzar")
+                }
+            }
+
             Text(
-                text = "AMPARA",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = DoradoAmpara
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "Prevención y preparación ante riesgos naturales",
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                color = Color.White
+                text = "Protege a tu familia",
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 30.dp),
+                color = Dorado,
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }
