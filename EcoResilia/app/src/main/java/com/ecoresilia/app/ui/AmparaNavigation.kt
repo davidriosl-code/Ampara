@@ -71,12 +71,14 @@ fun AmparaNavigation() {
         reports = localReports
     )
 
-    BackHandler(enabled = seleccion == 5) {
+    BackHandler(
+        enabled = seleccion == 3 || seleccion == 4 || seleccion == 5
+    ) {
         seleccion = 0
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
+    AmparaTouchSurface(
+        enabled = seleccion != 1
     ) {
         EcoLiquidBackdrop()
 
