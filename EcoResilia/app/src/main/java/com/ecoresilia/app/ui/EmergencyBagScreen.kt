@@ -137,6 +137,10 @@ fun EmergencyBagScreen(
         }
 
         item {
+            FamilyPreparednessSection()
+        }
+
+        item {
             Text(
                 text = "Mis articulos (${bagItems.size})",
                 style = MaterialTheme.typography.titleLarge,
