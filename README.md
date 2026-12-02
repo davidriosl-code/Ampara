@@ -1,6 +1,41 @@
-# AMPARA
+# 🛡️ AMPARA — Sistema de Control y Prevención de Riesgos Naturales
 
-Aplicación Android para la **prevención, información y preparación familiar ante emergencias y riesgos naturales en Perú**.
+**Eslogan:** «Prepárate hoy, cuida a los tuyos».
+
+**Descripción:** AMPARA es una aplicación Android orientada a fortalecer la preparación de las familias peruanas ante sismos, huaicos, inundaciones y otras emergencias. Reúne información meteorológica, mapas, preparación del hogar, inventario de mochila, avisos y un asistente preventivo. Prioriza el acceso a orientaciones locales aun cuando no hay internet; las consultas de IA generativa son opcionales y requieren servicios externos configurados.
+
+**Enlaces oficiales**
+
+- 🎬 **Video demostrativo en YouTube:** https://youtu.be/FrTR5n6hk24?si=FMX0-gclpsTi2g1O
+- 🏛️ **Ficha del proyecto en Vitrina Tecsup:** https://vitrina.xrlabs.lat/proyectos/ampara---sistema-de-control-y-prevencion-de-riesgos-naturales
+- 💻 **Repositorio de código fuente del equipo:** https://github.com/davidriosl-code/Ampara
+
+## 📸 Capturas reales de la aplicación
+
+La ficha de [AMPARA en Vitrina Tecsup](https://vitrina.xrlabs.lat/proyectos/ampara---sistema-de-control-y-prevencion-de-riesgos-naturales) reúne las capturas y la demostración del producto. **Para cumplir también el requisito de tres capturas incrustadas directamente en este README, aún deben agregarse al repositorio los archivos de pantalla reales** (por ejemplo, Inicio/Clima, Mochila y Asistente). No se utilizan renders o imágenes simuladas como evidencia de ejecución.
+
+## 🧱 Stack tecnológico y arquitectura
+
+| Capa | Tecnología | Uso |
+| --- | --- | --- |
+| App Android | Kotlin, Jetpack Compose, Material Design 3 | Pantallas y componentes Liquid Glass |
+| Ejecución | Android SDK 35, Java 17, Gradle, KSP | Compilación y gestión de dependencias |
+| Persistencia local | Room y almacenamiento local | Inventario, perfil familiar, reportes e historial |
+| Tareas asíncronas | Kotlin Coroutines y Flow | Consultas y observación de datos |
+| Mapas y clima | osmdroid/OpenStreetMap, GPS, GeoPerú WMS, Open-Meteo | Cartografía, ubicación y datos meteorológicos |
+| Mensajería y autenticación | Firebase Cloud Messaging y Firebase Auth | Avisos recibidos y autenticación opcional del asistente |
+| Servicio de IA | Node.js 22+, HTTPS y API de modelo configurada en servidor | Generación remota de respuestas preventivas |
+| Calidad | JUnit, pruebas Node.js, GitHub Actions | Pruebas automáticas y compilación del APK |
+
+**Flujo de datos:** interfaz Compose → módulos de navegación/estado → repositorios y almacenes locales o servicios externos → actualización de la interfaz. Se utilizan Coroutines/Flow donde corresponde. La arquitectura contiene separación parcial de fuentes de datos, pero **no se afirma una implementación MVVM/UDF completa en todas las pantallas** sin una revisión específica de ViewModels y StateFlow.
+
+## 🤖 Componente inteligente: con y sin internet
+
+- **Sin internet:** `SafetyAssistant` proporciona orientación preventiva local basada en reglas y palabras clave, con información sobre sismos, huaicos, inundaciones, mochila, mascotas y preparación familiar. **No es un modelo generativo ni realiza inferencia de IA**.
+- **Con internet (opcional):** `AssistantNetworkRepository` permite consultar un modelo generativo mediante un backend Node.js HTTPS y autenticación Firebase, si se ha configurado el servidor y el proveedor de IA. La clave del proveedor se mantiene en el servidor, nunca en el APK.
+- **Fallback:** cuando la consulta remota falla, el asistente informa al usuario y ofrece una respuesta preventiva local. Conserva historial local y ofrece opción de borrado.
+
+La app no confirma alertas oficiales ni reemplaza indicaciones de Defensa Civil. La mensajería Nearby/Bluetooth entre dispositivos es una idea de evolución; **no se presenta como función implementada o probada en esta versión**.
 
 ## Equipo
 
