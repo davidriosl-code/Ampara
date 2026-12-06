@@ -200,3 +200,47 @@ AMPARA es una herramienta educativa y preventiva.
 No detecta automáticamente emergencias, no certifica edificaciones, no despacha auxilio y no sustituye las indicaciones oficiales de INDECI, SENAMHI, Defensa Civil y demás autoridades competentes.
 
 La compilación y las pruebas JUnit no sustituyen las pruebas de uso en un dispositivo físico.
+## Despliegue e infraestructura en la nube
+
+AMPARA cuenta con una arquitectura que permite desplegar
+su backend Node.js en servicios de computacion en la nube.
+
+### Amazon Web Services (AWS)
+
+Propuesta de infraestructura para el despliegue en AWS:
+
+- Amazon EC2: alojamiento del backend Node.js.
+- Amazon VPC: infraestructura de red.
+- Security Groups: control de acceso al servidor.
+- AWS Secrets Manager: gestion segura de credenciales.
+- Amazon CloudWatch: monitoreo y registros del servidor.
+- HTTPS: comunicacion segura entre Android y el backend.
+
+### Procedimiento de despliegue en AWS
+
+1. Crear una instancia EC2 con Linux.
+2. Configurar los permisos de red y seguridad.
+3. Instalar Node.js 22 o superior.
+4. Clonar el repositorio de AMPARA.
+5. Configurar las variables de entorno del asistente.
+6. Ejecutar el backend de ASISTENTE_NUBE.
+7. Configurar HTTPS y verificar el endpoint /health.
+8. Conectar la aplicacion Android al servidor.
+
+### Arquitectura de comunicacion
+
+Android (Kotlin + Jetpack Compose)
+    -> HTTPS / REST API
+    -> Backend Node.js
+    -> Firebase Authentication
+    -> Gemini API
+    -> Respuesta JSON
+
+### Estado del despliegue
+
+El backend existente se encuentra desplegado en Render.
+AWS constituye una alternativa de infraestructura
+propuesta para escalabilidad y despliegue futuro.
+La implementacion efectiva en AWS queda pendiente
+de provisionamiento y validacion.
+
